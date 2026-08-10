@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>インタラクティブ・ストーリー</title>
+
+
+  <style>
+
+    /* =========================
+       ページ全体
+       ========================= */
+
+    body {
+      background-color: #1A1A2E;
+
+      color: #E0E0E0;
+
+      font-family:
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      min-height: 100vh;
+
+      margin: 0;
+
+      padding: 20px;
+
+      box-sizing: border-box;
+    }
+
+
+    /* =========================
+       ストーリー全体のカード
+       ========================= */
+
+    .story-card {
+
+      background: #16213E;
+
+      border-radius: 12px;
+
+      padding: 30px;
+
+      max-width: 700px;
+
+      width: 100%;
+
+      box-shadow:
+        0 8px 24px
+        rgba(0, 0, 0, 0.4);
+
+      box-sizing: border-box;
+    }
+
+
+    /* =========================
+       タイトル
+       ========================= */
+
+    .title {
+
+      text-align: center;
+
+      color: #FFFFFF;
+
+      margin-top: 0;
+
+      margin-bottom: 25px;
+
+      letter-spacing: 2px;
+    }
+
+
+    /* =========================
+       物語の画像
+       ========================= */
+
+    .story-image {
+
+      width: 100%;
+
+      height: 350px;
+
+      object-fit: cover;
+
+      border-radius: 10px;
+
+      margin-bottom: 25px;
+
+      display: block;
+
+      box-shadow:
+        0 4px 15px
+        rgba(0, 0, 0, 0.4);
+    }
+
+
+    /* =========================
+       物語本文
+       ========================= */
+
+    .story-text {
+
+      font-size: 1.1rem;
+
+      line-height: 1.9;
+
+      margin-bottom: 25px;
+
+      min-height: 100px;
+
+      white-space: pre-line;
+    }
+
+
+    /* =========================
+       選択肢
+       ========================= */
+
+    .options-container {
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 12px;
+    }
+
+
+    /* =========================
+       ボタン
+       ========================= */
+
+    .btn {
+
+      background-color: #0F3460;
+
+      color: #FFFFFF;
+
+      border: 1px solid #E94560;
+
+      padding: 14px 20px;
+
+      border-radius: 8px;
+
+      cursor: pointer;
+
+      font-size: 1rem;
+
+      transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+    }
+
+
+    /* =========================
+       ボタンにマウスを乗せたとき
+       ========================= */
+
+    .btn:hover {
+
+      background-color: #E94560;
+
+      transform: translateY(-2px);
+    }
+
+
+    /* =========================
+       スマホ用
+       ========================= */
+
+    @media (max-width: 600px) {
+
+      .story-card {
+
+        padding: 20px;
+      }
+
+
+      .story-image {
+
+        height: 230px;
+      }
+
+
+      .story-text {
+
+        font-size: 1rem;
+
+        line-height: 1.8;
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+
+  <!-- =========================
+       ストーリーカード
+       ========================= -->
+
+  <div class="story-card">
+
+
+    <!-- タイトル -->
+
+    <h1 class="title">
+      インタラクティブ・ストーリー
+    </h1>
+
+
+    <!-- 物語の画像 -->
+
+    <img
+      id="story-image"
+      class="story-image"
+      src=""
+      alt="物語の場面"
+    >
+
+
+    <!-- 物語本文 -->
+
+    <div
+      id="story"
+      class="story-text"
+    ></div>
+
+
+    <!-- 選択肢 -->
+
+    <div
+      id="options"
+      class="options-container"
+    ></div>
+
+
+  </div>
+
+
+
+  <script>
+
+
+    /* ==================================================
+       ストーリーのデータ
+       ================================================== */
+
+    const storyData = {
+
+
+      /* =========================
+         スタート
+         ========================= */
+
+      start: {
+
+        text:
+          "目覚めると、あなたは見たこともない静かな森の中に立っていました。\n\n" +
+          "木々の間から差し込む光が、二つの道を照らしています。\n" +
+          "右には明るい小道。\n" +
+          "左には、薄暗い洞窟がありました。\n\n" +
+          "あなたはどちらへ進みますか？",
+
+        image:
+          "images/forest.jpg",
+
+        options: [
+
+          {
+            text:
+              ":ハーブ: 光が差し込む右の小道へ進む",
+
+            nextScene:
+              "brightPath"
+          },
+
+          {
+            text:
+              ":穴: 薄暗い左の洞窟へ向かう",
+
+            nextScene:
+              "cave"
+          }
+
+        ]
+      },
+
+
+      /* =========================
+         明るい小道
+         ========================= */
+
+      brightPath: {
+
+        text:
+          "明るい小道を進んでいくと、木々の向こうに小さな建物が見えてきました。\n\n" +
+
+          "そこにあったのは、まるで時間が止まったような昔ながらの喫茶店。\n\n" +
+
+          "木製の扉を開けると、古い時計の音とともに、香ばしいコーヒーの香りがあなたを包み込みます。\n\n" +
+
+          "店主の老人は、何も言わずに優しく微笑み、温かいお茶を差し出しました。\n\n" +
+
+          "【HAPPY END】",
+
+        image:
+          "images/tea_house.jpg",
+
+        options: [
+
+          {
+            text:
+              ":コーヒー: 最初からやり直す",
+
+            nextScene:
+              "start"
+          }
+
+        ]
+      },
+
+
+      /* =========================
+         洞窟
+         ========================= */
+
+      cave: {
+
+        text:
+          "洞窟の中はひんやりとしていて、外の森の音が少しずつ遠ざかっていきます。\n\n" +
+
+          "しばらく進むと、奥から小さな声が聞こえてきました。\n\n" +
+
+          "「……こちらへ……」\n\n" +
+
+          "あなたは立ち止まりました。\n\n" +
+
+          "引き返すこともできます。\n" +
+          "しかし、声の正体が気になります。",
+
+        image:
+          "images/cave.jpg",
+
+        options: [
+
+          {
+            text:
+              ":火: 勇気を出して奥へ進む",
+
+            nextScene:
+              "deepCave"
+          },
+
+          {
+            text:
+              ":走る人: 怖くなったので入口へ戻る",
+
+            nextScene:
+              "start"
+          }
+
+        ]
+      },
+
+
+      /* =========================
+         洞窟の奥
+         ========================= */
+
+      deepCave: {
+
+        text:
+          "洞窟の奥へ進むと、そこには広い空間がありました。\n\n" +
+
+          "中央には古びた宝箱が置かれています。\n\n" +
+
+          "恐る恐る蓋を開けると、中からまばゆい光が溢れ出しました。\n\n" +
+
+          "そこに眠っていたのは、伝説として語り継がれていた財宝でした。\n\n" +
+
+          "【TREASURE END】",
+
+        image:
+          "images/treasure.jpg",
+
+        options: [
+
+          {
+            text:
+              ":目が回る: 最初からやり直す",
+
+            nextScene:
+              "start"
+          }
+
+        ]
+      }
+
+    };
+
+
+
+    /* ==================================================
+       画面を更新する関数
+       ================================================== */
+
+    function renderScene(sceneKey) {
+
+
+      /*
+       * sceneKeyを使って
+       * 現在の場面を取得
+       */
+
+      const scene =
+        storyData[sceneKey];
+
+
+      /*
+       * HTMLの要素を取得
+       */
+
+      const storyElement =
+        document.getElementById(
+          "story"
+        );
+
+
+      const optionsElement =
+        document.getElementById(
+          "options"
+        );
+
+
+      const imageElement =
+        document.getElementById(
+          "story-image"
+        );
+
+
+
+      /* =========================
+         物語を表示
+         ========================= */
+
+      storyElement.innerText =
+        scene.text;
+
+
+
+      /* =========================
+         画像を表示
+         ========================= */
+
+      imageElement.src =
+        scene.image;
+
+
+
+      /* =========================
+         古い選択肢を削除
+         ========================= */
+
+      optionsElement.innerHTML =
+        "";
+
+
+
+      /* =========================
+         新しい選択肢を作成
+         ========================= */
+
+      scene.options.forEach(
+        option => {
+
+
+          /*
+           * ボタンを作る
+           */
+
+          const button =
+            document.createElement(
+              "button"
+            );
+
+
+          /*
+           * ボタンに文章を入れる
+           */
+
+          button.innerText =
+            option.text;
+
+
+          /*
+           * CSSのbtnクラスを適用
+           */
+
+          button.className =
+            "btn";
+
+
+          /*
+           * ボタンがクリックされたら
+           * 次の場面へ進む
+           */
+
+          button.onclick = () => {
+
+            renderScene(
+              option.nextScene
+            );
+
+          };
+
+
+          /*
+           * ボタンを画面に追加
+           */
+
+          optionsElement.appendChild(
+            button
+          );
+
+        }
+      );
+
+    }
+
+
+
+    /* ==================================================
+       最初の場面を表示
+       ================================================== */
+
+    renderScene("start");
+
+
+  </script>
+
+
+</body>
+
+</html>
